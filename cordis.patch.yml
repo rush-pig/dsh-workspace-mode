@@ -1,0 +1,10 @@
+# dsh-workspace-mode: assign a default Agent mode (preset) to each Workspace.
+# `modes` maps a Workspace id to an Agent preset id. Missing entries follow the
+# Host default. Changes made from Settings -> 工作区模式 are written back here
+# through the Host config editor.
+- insert:
+    - id: workspace-mode
+      name: dsh-workspace-mode
+      config:
+        enabled: true
+        modes: {}

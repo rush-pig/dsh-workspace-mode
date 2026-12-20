@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Workspace mode",
+    "description": "Set a default agent mode for each workspace. In Settings → 工作区模式, choose an agent preset and blank Sessions opened or created in that workspace switch to it automatically; workspaces without a mapping follow the global default, and existing Sessions or explicit choices are left alone. Mappings are saved with the profile.",
+    "detail": "docs/DETAIL.md"
+  }
+}
