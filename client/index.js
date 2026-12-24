@@ -1158,9 +1158,9 @@ function apply(ctx) {
 }
 
 exports.name = "workspace-mode-client";
-// remote.agentPresets 必须列入 inject：客户端 remote 命名空间只有在声明的
+// remote:agentPresets 必须列入 inject（0.4 起关联服务键名用冒号）：客户端 remote 命名空间只有在声明的
 // 注入范围内才能通过 ctx.get("remote") 访问，否则选模式时会抛错。
-exports.inject = ["slots", "sessions", "workspaces", "remote", "remote.agentPresets"];
+exports.inject = ["slots", "sessions", "workspaces", "remote", "remote:agentPresets"];
 exports.apply = apply;
 exports.notifyAssignmentsChanged = notifyAssignmentsChanged;
 

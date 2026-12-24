@@ -195,6 +195,19 @@ test('catalog readers stay tolerant: missing, throwing and malformed services', 
   })
   assert.deepEqual(workspaces.workspaces, [{ workspaceId: 'ws-alpha', title: 'Alpha', path: 'E:/work/alpha' }])
   assert.equal(workspaces.warnings.length, 1)
+  // DSH 0.4 workspace records have no `path`; read it through the owned environment.
+  const v3 = await readWorkspaces({
+    list: () => [{ id: 'ws-v3', title: 'V3', defaultEnvironmentId: 'env-1' }],
+    environments: { mainDirectory: (id) => (id === 'env-1' ? '/srv/v3' : '') },
+  })
+  assert.deepEqual(v3.workspaces, [{ workspaceId: 'ws-v3', title: 'V3', path: '/srv/v3' }])
+  assert.deepEqual(v3.warnings, [])
+  const v3Broken = await readWorkspaces({
+    list: () => [{ id: 'ws-broken', defaultEnvironmentId: 'missing' }],
+    environments: { mainDirectory: () => { throw new Error('no environment') } },
+  })
+  assert.deepEqual(v3Broken.workspaces, [{ workspaceId: 'ws-broken', title: 'ws-broken', path: '' }])
+  assert.deepEqual(v3Broken.warnings, [])
   const failed = await readPresets({ list: async () => { throw new Error('boom') } })
   assert.deepEqual(failed.presets, [])
   assert.match(failed.warnings[0], /listing agent presets failed \(boom\)/)

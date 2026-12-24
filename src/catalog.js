@@ -12,6 +12,28 @@ import { describe, isPlainObject } from './util.js'
 const MISSING_WORKSPACES = 'the workspaceRegistry service is unavailable; the workspace list is empty'
 const MISSING_PRESETS = 'the agentPresets service is unavailable; no agent presets are listed'
 
+/**
+ * Main directory of one workspace record, tolerant of both record shapes:
+ * older hosts carry `path` directly; 0.4 workspaces carry
+ * `defaultEnvironmentId` and expose the directory through
+ * `workspaceRegistry.environments.mainDirectory()`.
+ */
+function workspacePathOf(registry, row) {
+  if (typeof row.path === 'string') return row.path
+  const environmentId = row.defaultEnvironmentId
+  if (typeof environmentId !== 'string' || environmentId.length === 0) return ''
+  try {
+    const environments = registry && registry.environments
+    if (environments && typeof environments.mainDirectory === 'function') {
+      const path = environments.mainDirectory(environmentId)
+      return typeof path === 'string' ? path : ''
+    }
+  } catch {
+    /* an unreadable environment degrades to an empty path, never a 500 */
+  }
+  return ''
+}
+
 /** Workspace records in `workspaceRegistry.list()` order, reduced to the API shape. */
 export async function readWorkspaces(registry) {
   if (registry === null || registry === undefined || typeof registry.list !== 'function') {
@@ -36,7 +58,7 @@ export async function readWorkspaces(registry) {
     workspaces.push({
       workspaceId: row.id,
       title: typeof row.title === 'string' && row.title.length > 0 ? row.title : row.id,
-      path: typeof row.path === 'string' ? row.path : '',
+      path: workspacePathOf(registry, row),
     })
   }
   return { workspaces, warnings }
