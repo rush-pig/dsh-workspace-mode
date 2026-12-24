@@ -2,6 +2,7 @@
   "name": "dsh-workspace-mode",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Per-workspace default agent mode for DSH: assign an agent preset to each Workspace and automatically apply it when a blank Session opens in that Workspace.",
   "exports": {
